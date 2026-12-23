@@ -3,7 +3,7 @@ extends Node
 const SAVE_PATH: String = "user://guardian_rift_v3_save.json"
 
 var data: Dictionary = {
-	"shards": 120,
+	"shards": 150,
 	"muted": false,
 	"best_waves": [0, 0, 0, 0],
 	"forge": {
@@ -11,7 +11,10 @@ var data: Dictionary = {
 		"tower_dmg": 0,
 		"crit_chance": 0,
 		"base_lives": 0,
-		"spell_cd": 0
+		"spell_cd": 0,
+		"tactical_eng": 0,
+		"hero_vigor": 0,
+		"elem_mastery": 0
 	}
 }
 
@@ -41,13 +44,14 @@ func load_data() -> void:
 			for k in data["forge"].keys():
 				if f.has(k):
 					data["forge"][k] = int(f[k])
+	save_data()
 
 
 func save_data() -> void:
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_string(JSON.stringify(data, "	"))
+	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
 
 
@@ -60,40 +64,49 @@ func add_shards(amount: int) -> void:
 	save_data()
 
 
-func get_forge_level(key: String) -> int:
-	var f: Dictionary = data["forge"]
-	if f.has(key):
-		return int(f[key])
-	return 0
-
-
-func get_forge_cost(key: String) -> int:
-	var lvl: int = get_forge_level(key)
-	return 45 + lvl * 45
-
-
-func buy_forge(key: String) -> bool:
-	var lvl: int = get_forge_level(key)
-	if lvl >= 5:
+func spend_shards(amount: int) -> bool:
+	if get_shards() < amount:
 		return false
-	var cost: int = get_forge_cost(key)
-	if get_shards() < cost:
-		return false
-	data["shards"] = get_shards() - cost
-	data["forge"][key] = lvl + 1
+	data["shards"] = int(data["shards"]) - amount
 	save_data()
 	return true
 
 
-func update_best_wave(biome_idx: int, wave_num: int) -> void:
-	if biome_idx >= 0 and biome_idx < 4:
-		var arr: Array = data["best_waves"]
-		if wave_num > int(arr[biome_idx]):
-			arr[biome_idx] = wave_num
+func get_forge_level(key: String) -> int:
+	var f: Dictionary = data["forge"]
+	return int(f.get(key, 0))
+
+
+func upgrade_forge(key: String, cost: int, max_lvl: int = 5) -> bool:
+	var cur: int = get_forge_level(key)
+	if cur >= max_lvl:
+		return false
+	if not spend_shards(cost):
+		return false
+	data["forge"][key] = cur + 1
+	save_data()
+	return true
+
+
+func get_best_wave(world_idx: int) -> int:
+	var arr: Array = data["best_waves"]
+	if world_idx >= 0 and world_idx < arr.size():
+		return int(arr[world_idx])
+	return 0
+
+
+func set_best_wave(world_idx: int, wave_num: int) -> void:
+	var arr: Array = data["best_waves"]
+	if world_idx >= 0 and world_idx < arr.size():
+		if wave_num > int(arr[world_idx]):
+			arr[world_idx] = wave_num
 			save_data()
 
 
-func get_best_wave(biome_idx: int) -> int:
-	if biome_idx >= 0 and biome_idx < 4:
-		return int(data["best_waves"][biome_idx])
-	return 0
+func is_muted() -> bool:
+	return bool(data.get("muted", false))
+
+
+func set_muted(val: bool) -> void:
+	data["muted"] = val
+	save_data()
