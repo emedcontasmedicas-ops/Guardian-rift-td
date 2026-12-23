@@ -31,13 +31,31 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
           unzip -q /tmp/godot/templates.zip -d /tmp/godot/tpl_raw
           mv /tmp/godot/tpl_raw/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          ls -lh "$HOME/.local/share/godot/export_templates/4.3.stable/"
 
       - name: 4. Criar chave Debug e configurar Android SDK
         run: |
           keytool -genkeypair -v -keystore "${{ github.workspace }}/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if ! find "$SDK_PATH/build-tools" -name "apksigner" 2>/dev/null | grep -q .; then
+            yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platform-tools"
+          fi
           mkdir -p "$HOME/.config/godot"
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_HOME" "$SDK_PATH" "${{ github.workspace }}" | tee "$HOME/.config/godot/editor_settings-4.tres" > "$HOME/.config/godot/editor_settings-4.3.tres"
+          python3 -c '
+          import os
+          ws = os.environ["GITHUB_WORKSPACE"]
+          tpl = os.path.expanduser("~/.local/share/godot/export_templates/4.3.stable")
+          with open("export_presets.cfg", "r", encoding="utf-8") as f:
+              txt = f.read()
+          txt = txt.replace("custom_template/debug=\"\"", f"custom_template/debug=\"{tpl}/android_debug.apk\"")
+          txt = txt.replace("custom_template/release=\"\"", f"custom_template/release=\"{tpl}/android_release.apk\"")
+          extra = f"\nkeystore/debug=\"{ws}/debug.keystore\"\nkeystore/debug_user=\"androiddebugkey\"\nkeystore/debug_password=\"android\"\n"
+          txt = txt.replace("package/signed=true", "package/signed=true" + extra)
+          with open("export_presets.cfg", "w", encoding="utf-8") as f:
+              f.write(txt)
+          '
+          cat export_presets.cfg
 
       - name: 5. Importar recursos e exportar APK
         env:
