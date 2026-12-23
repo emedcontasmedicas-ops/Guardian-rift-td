@@ -1,7 +1,7 @@
 extends Node2D
 
 # ==============================================================================
-# GUARDIAN RIFT TD - V3.1 (Orcs, Entrada Triunfal, Controles Touch & Forja)
+# GUARDIAN RIFT TD - V3.2 (Posicionamento Livre, Graficos Detalhados & Dano Extra)
 # ==============================================================================
 
 const SaveManagerScript = preload("res://scripts/SaveManager.gd")
@@ -54,8 +54,8 @@ const TOWER_DEFS: Dictionary = {
 		"damage": 24.0,
 		"rate": 1.05,
 		"color": Color(0.28, 0.72, 1.0),
-		"spec_a": ["Paladino Solar", "Aura que queima inimigos e cura Herói"],
-		"spec_b": ["Colosso Sísmico", "Golpes pesados que atordoam Orcs"]
+		"spec_a": ["Paladino Solar", "Aura solar que queima Orcs e cura Herói"],
+		"spec_b": ["Colosso Sísmico", "Martelos pesados que atordoam Orcs"]
 	},
 	"archer": {
 		"name": "Arqueiro",
@@ -91,14 +91,15 @@ const FORGE_ITEMS: Array = [
 	{"key": "elem_mastery", "name": "Maestria Elemental", "desc": "+18% Dano dos combos Estilhaçar!", "base_cost": 60}
 ]
 
-# 4 Mundos / Biomas
+# 4 Mundos / Biomas (Posicionamento 100% livre fora da estrada)
 const WORLDS: Array = [
 	{
 		"name": "Ruínas do Crepúsculo",
-		"subtitle": "Santuário antigo com curvas fechadas e neblina arcana",
+		"subtitle": "Santuário antigo com pilares quebrados e cristais arcanos",
 		"bg": Color(0.07, 0.09, 0.12),
+		"ground_patch": Color(0.09, 0.13, 0.16),
 		"road": Color(0.28, 0.26, 0.24),
-		"road_border": Color(0.45, 0.42, 0.36),
+		"road_border": Color(0.46, 0.43, 0.37),
 		"accent": Color(0.35, 0.85, 0.55),
 		"rain_default": false,
 		"path": [
@@ -106,17 +107,20 @@ const WORLDS: Array = [
 			Vector2(620, 225), Vector2(620, 465), Vector2(1070, 465),
 			Vector2(1070, 325), Vector2(1180, 325)
 		],
-		"pads": [
-			Vector2(285, 330), Vector2(380, 295), Vector2(535, 165),
-			Vector2(665, 185), Vector2(785, 185), Vector2(935, 185),
-			Vector2(335, 495), Vector2(535, 345), Vector2(745, 385),
-			Vector2(915, 385)
+		"props": [
+			{"kind": "pillar", "pos": Vector2(220, 180), "scale": 1.1},
+			{"kind": "crystal", "pos": Vector2(315, 240), "scale": 1.0},
+			{"kind": "pillar", "pos": Vector2(780, 150), "scale": 1.2},
+			{"kind": "crystal", "pos": Vector2(880, 270), "scale": 0.9},
+			{"kind": "pillar", "pos": Vector2(240, 540), "scale": 1.0},
+			{"kind": "crystal", "pos": Vector2(760, 555), "scale": 1.1}
 		]
 	},
 	{
 		"name": "Pico Glacial",
 		"subtitle": "Desfiladeiro congelado ideal para combos de Gelo + Pesado",
 		"bg": Color(0.06, 0.11, 0.17),
+		"ground_patch": Color(0.09, 0.16, 0.24),
 		"road": Color(0.24, 0.33, 0.42),
 		"road_border": Color(0.55, 0.82, 0.98),
 		"accent": Color(0.45, 0.88, 1.0),
@@ -126,16 +130,19 @@ const WORLDS: Array = [
 			Vector2(760, 500), Vector2(760, 230), Vector2(1060, 230),
 			Vector2(1060, 410), Vector2(1180, 410)
 		],
-		"pads": [
-			Vector2(260, 145), Vector2(335, 305), Vector2(510, 320),
-			Vector2(510, 420), Vector2(670, 415), Vector2(670, 290),
-			Vector2(850, 315), Vector2(960, 315), Vector2(880, 150)
+		"props": [
+			{"kind": "ice", "pos": Vector2(230, 120), "scale": 1.2},
+			{"kind": "ice", "pos": Vector2(560, 160), "scale": 1.1},
+			{"kind": "ice", "pos": Vector2(240, 420), "scale": 1.3},
+			{"kind": "ice", "pos": Vector2(900, 360), "scale": 1.0},
+			{"kind": "ice", "pos": Vector2(980, 535), "scale": 1.2}
 		]
 	},
 	{
 		"name": "Forja Vulcânica",
 		"subtitle": "Ponte de obsidiana onde Orcs Blindados marcham em peso",
 		"bg": Color(0.13, 0.06, 0.06),
+		"ground_patch": Color(0.18, 0.08, 0.07),
 		"road": Color(0.25, 0.17, 0.16),
 		"road_border": Color(0.95, 0.42, 0.18),
 		"accent": Color(1.0, 0.55, 0.22),
@@ -145,16 +152,19 @@ const WORLDS: Array = [
 			Vector2(640, 210), Vector2(640, 480), Vector2(930, 480),
 			Vector2(930, 260), Vector2(1180, 260)
 		],
-		"pads": [
-			Vector2(240, 405), Vector2(255, 280), Vector2(435, 295),
-			Vector2(545, 295), Vector2(545, 425), Vector2(735, 395),
-			Vector2(840, 395), Vector2(840, 250), Vector2(1030, 345)
+		"props": [
+			{"kind": "lava", "pos": Vector2(200, 210), "scale": 1.2},
+			{"kind": "lava", "pos": Vector2(490, 350), "scale": 1.1},
+			{"kind": "lava", "pos": Vector2(790, 150), "scale": 1.2},
+			{"kind": "lava", "pos": Vector2(785, 340), "scale": 0.9},
+			{"kind": "lava", "pos": Vector2(1070, 470), "scale": 1.3}
 		]
 	},
 	{
 		"name": "Santuário da Tempestade",
 		"subtitle": "Templo sagrado sob chuva torrencial, raios e Bosses Orcs",
 		"bg": Color(0.05, 0.08, 0.13),
+		"ground_patch": Color(0.08, 0.12, 0.19),
 		"road": Color(0.21, 0.25, 0.30),
 		"road_border": Color(0.45, 0.65, 0.95),
 		"accent": Color(0.55, 0.78, 1.0),
@@ -164,10 +174,12 @@ const WORLDS: Array = [
 			Vector2(650, 185), Vector2(650, 505), Vector2(950, 505),
 			Vector2(950, 340), Vector2(1180, 340)
 		],
-		"pads": [
-			Vector2(250, 255), Vector2(265, 425), Vector2(455, 270),
-			Vector2(560, 270), Vector2(555, 425), Vector2(745, 415),
-			Vector2(855, 415), Vector2(855, 265), Vector2(1045, 255)
+		"props": [
+			{"kind": "puddle", "pos": Vector2(220, 175), "scale": 1.2},
+			{"kind": "pillar", "pos": Vector2(500, 340), "scale": 1.1},
+			{"kind": "puddle", "pos": Vector2(800, 260), "scale": 1.2},
+			{"kind": "crystal", "pos": Vector2(800, 390), "scale": 1.0},
+			{"kind": "puddle", "pos": Vector2(240, 520), "scale": 1.3}
 		]
 	}
 ]
@@ -180,6 +192,7 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var game_state: int = STATE_MENU
 var selected_world: int = 0
 var endless_mode: bool = false
+var anim_clock: float = 0.0
 
 # Recursos da Partida
 var gold: int = 260
@@ -197,17 +210,20 @@ var rain_active: bool = false
 var flash_message: String = ""
 var flash_timer: float = 0.0
 
-# Controles Touch e Reposicionamento
+# Posicionamento Livre de Torres (Sem pontos fixos)
 var build_tower_type: String = ""
-var preview_pad_idx: int = -1
-var preview_invalid_pos: Vector2 = Vector2(-1, -1)
-var preview_invalid_timer: float = 0.0
+var preview_pos: Vector2 = Vector2(-1, -1)
+var preview_active: bool = false
+var preview_valid: bool = false
 
 var selected_tower_idx: int = -1
 var relocating_tower_idx: int = -1
+var relocate_preview_pos: Vector2 = Vector2(-1, -1)
+var relocate_preview_active: bool = false
+var relocate_preview_valid: bool = false
 var relocate_cooldown: float = 0.0
 
-# Magias
+# Magias / Dano Extra
 var meteor_targeting: bool = false
 var meteor_cd: float = 0.0
 var meteor_max_cd: float = 18.0
@@ -219,13 +235,14 @@ var overcharge_active_timer: float = 0.0
 var hero: Dictionary = {}
 var hero_selected: bool = false
 
-# Entidades e Efeitos
+# Entidades e Efeitos Visuais
 var towers: Array = []
 var enemies: Array = []
 var projectiles: Array = []
 var particles: Array = []
 var floating_texts: Array = []
 var shockwaves: Array = []
+var craters: Array = []
 var rain_drops: Array = []
 var lightning_alpha: float = 0.0
 var lightning_timer: float = 7.0
@@ -245,7 +262,6 @@ var active_blessings: Dictionary = {
 	"frost_bite": 0,
 	"war_gold": 0,
 	"hero_fury": 0,
-	"chain_spark": 0,
 	"rapid_relocate": 0
 }
 
@@ -338,14 +354,7 @@ func start_match(world_idx: int) -> void:
 	overcharge_cd = 0.0
 	overcharge_active_timer = 0.0
 
-	build_tower_type = ""
-	preview_pad_idx = -1
-	preview_invalid_timer = 0.0
-	selected_tower_idx = -1
-	relocating_tower_idx = -1
-	relocate_cooldown = 0.0
-	meteor_targeting = false
-	hero_selected = false
+	clear_selections()
 
 	towers.clear()
 	enemies.clear()
@@ -353,6 +362,7 @@ func start_match(world_idx: int) -> void:
 	particles.clear()
 	floating_texts.clear()
 	shockwaves.clear()
+	craters.clear()
 	seen_orc_types.clear()
 	entrance_active = false
 	entrance_timer = 0.0
@@ -366,6 +376,7 @@ func start_match(world_idx: int) -> void:
 	hero = {
 		"pos": spawn_hero_pos,
 		"target_pos": spawn_hero_pos,
+		"facing": 1.0,
 		"moving": false,
 		"hp": max_hp,
 		"max_hp": max_hp,
@@ -379,7 +390,7 @@ func start_match(world_idx: int) -> void:
 	}
 
 	game_state = STATE_PLAYING
-	set_hint("Toque numa torre ou no Herói para comandar!", 4.5)
+	set_hint("Posicionamento livre! Toque em qualquer área do campo para construir.", 4.5)
 	if sound_manager != null and sound_manager.has_method("set_biome"):
 		sound_manager.call("set_biome", selected_world)
 
@@ -450,12 +461,12 @@ func handle_tap(pos: Vector2) -> void:
 		game_state = STATE_MENU
 		return
 
-	# 2. Botoes da Barra Inferior
+	# 2. Botoes da Barra Inferior (Dano Extra & Heroi)
 	if BTN_SPELL_METEOR.has_point(pos):
 		if meteor_cd <= 0.0:
 			clear_selections()
 			meteor_targeting = true
-			set_hint("Toque na estrada para lançar o METEORO ARCANO!", 3.5)
+			set_hint("DANO EXTRA ATIVO: Toque na estrada para lançar METEORO ARCANO!", 3.5)
 		else:
 			set_hint("Meteoro Arcano recarregando (%.1fs)" % meteor_cd, 2.0)
 		return
@@ -499,10 +510,12 @@ func handle_tap(pos: Vector2) -> void:
 
 func clear_selections() -> void:
 	build_tower_type = ""
-	preview_pad_idx = -1
-	preview_invalid_timer = 0.0
+	preview_active = false
+	preview_valid = false
 	selected_tower_idx = -1
 	relocating_tower_idx = -1
+	relocate_preview_active = false
+	relocate_preview_valid = false
 	meteor_targeting = false
 	hero_selected = false
 
@@ -515,7 +528,24 @@ func toggle_build_tower(t_type: String) -> void:
 	clear_selections()
 	build_tower_type = t_type
 	var tname: String = TOWER_DEFS[t_type]["name"]
-	set_hint("%s: toque num ponto verde para pré-visualizar alcance." % tname, 3.5)
+	set_hint("%s: toque em qualquer espaço livre do mapa para pré-visualizar." % tname, 3.5)
+
+
+func is_valid_tower_location(pos: Vector2, ignore_tower_idx: int = -1) -> bool:
+	if pos.x < 42.0 or pos.x > VIEW_W - 42.0 or pos.y < 104.0 or pos.y > 592.0:
+		return false
+	var road_pt: Vector2 = closest_point_on_road(pos)
+	if pos.distance_to(road_pt) < 48.0:
+		return false
+	var path: Array = WORLDS[selected_world]["path"]
+	if pos.distance_to(path[0]) < 56.0 or pos.distance_to(path[path.size() - 1]) < 56.0:
+		return false
+	for i in range(towers.size()):
+		if i == ignore_tower_idx:
+			continue
+		if pos.distance_to(towers[i]["pos"]) < 46.0:
+			return false
+	return true
 
 
 func handle_arena_tap(pos: Vector2) -> void:
@@ -524,7 +554,6 @@ func handle_arena_tap(pos: Vector2) -> void:
 		meteor_targeting = false
 		return
 
-	# Toque direto em cima do Heroi seleciona o Defensor imediatamente
 	if hero["respawn_timer"] <= 0.0 and pos.distance_to(hero["pos"]) <= 34.0 and relocating_tower_idx == -1:
 		clear_selections()
 		hero_selected = true
@@ -532,11 +561,11 @@ func handle_arena_tap(pos: Vector2) -> void:
 		set_hint("Defensor selecionado! Toque no caminho para avançar.", 3.0)
 		return
 
-	# Mover Heroi selecionado para ponto na estrada
 	if hero_selected:
 		var road_pt: Vector2 = closest_point_on_road(pos)
 		if pos.distance_to(road_pt) <= 95.0:
 			hero["target_pos"] = road_pt
+			hero["facing"] = 1.0 if road_pt.x >= hero["pos"].x else -1.0
 			hero["moving"] = true
 			hero_selected = false
 			spawn_shockwave(road_pt, 36.0, Color(0.35, 0.9, 1.0), 0.35)
@@ -546,45 +575,41 @@ func handle_arena_tap(pos: Vector2) -> void:
 			set_hint("Movimento do Herói cancelado (toque próximo à estrada).", 2.0)
 		return
 
-	# Reposicionar Torre Existente (Modo MOVER)
 	if relocating_tower_idx >= 0 and relocating_tower_idx < towers.size():
-		var pad_idx: int = find_free_pad_near(pos, 52.0)
-		if pad_idx >= 0:
-			var pads: Array = WORLDS[selected_world]["pads"]
+		if relocate_preview_active and relocate_preview_valid and pos.distance_to(relocate_preview_pos) <= 44.0:
 			var old_pos: Vector2 = towers[relocating_tower_idx]["pos"]
-			var new_pos: Vector2 = pads[pad_idx]
-			towers[relocating_tower_idx]["pad_idx"] = pad_idx
-			towers[relocating_tower_idx]["pos"] = new_pos
+			towers[relocating_tower_idx]["pos"] = relocate_preview_pos
 			relocate_cooldown = get_relocate_max_cd()
 			spawn_shockwave(old_pos, 48.0, Color(0.4, 0.85, 1.0), 0.4)
-			spawn_shockwave(new_pos, 58.0, Color(0.3, 1.0, 0.65), 0.45)
-			add_floating_text(new_pos + Vector2(0, -24), "REPOSICIONADA!", Color(0.35, 1.0, 0.7))
+			spawn_shockwave(relocate_preview_pos, 58.0, Color(0.3, 1.0, 0.65), 0.45)
+			add_floating_text(relocate_preview_pos + Vector2(0, -24), "REPOSICIONADA!", Color(0.35, 1.0, 0.7))
 			play_sfx("sfx_mystic", 1.2)
 			relocating_tower_idx = -1
+			relocate_preview_active = false
 		else:
-			relocating_tower_idx = -1
-			set_hint("Reposicionamento cancelado.", 1.8)
-		return
-
-	# Pre-visualizacao e Construcao de Nova Torre (2 toques para evitar erro)
-	if build_tower_type != "":
-		var free_idx: int = find_free_pad_near(pos, 52.0)
-		if free_idx >= 0:
-			if preview_pad_idx == free_idx:
-				try_build_tower_on_pad(build_tower_type, free_idx)
+			relocate_preview_pos = pos
+			relocate_preview_active = true
+			relocate_preview_valid = is_valid_tower_location(pos, relocating_tower_idx)
+			if relocate_preview_valid:
+				set_hint("Posição livre! Toque novamente no mesmo ponto para mover a torre.", 3.5)
 			else:
-				preview_pad_idx = free_idx
-				preview_invalid_timer = 0.0
-				var cost: int = int(TOWER_DEFS[build_tower_type]["cost"])
-				set_hint("Prévia ativa (G$%d): toque novamente no mesmo ponto para construir!" % cost, 4.0)
-		else:
-			preview_pad_idx = -1
-			preview_invalid_pos = pos
-			preview_invalid_timer = 1.2
-			set_hint("Local inválido! Toque num quadrado verde ou toque fora para cancelar.", 2.2)
+				set_hint("Bloqueado pela estrada ou outra torre! Toque em área livre.", 2.5)
 		return
 
-	# Selecionar uma Torre ja construida no mapa
+	if build_tower_type != "":
+		if preview_active and preview_valid and pos.distance_to(preview_pos) <= 44.0:
+			try_build_tower_at(build_tower_type, preview_pos)
+		else:
+			preview_pos = pos
+			preview_active = true
+			preview_valid = is_valid_tower_location(pos)
+			if preview_valid:
+				var cost: int = int(TOWER_DEFS[build_tower_type]["cost"])
+				set_hint("Local livre (G$%d)! Toque novamente aqui para confirmar." % cost, 3.8)
+			else:
+				set_hint("Muito perto da estrada ou de outra torre! Escolha outro ponto.", 2.5)
+		return
+
 	for i in range(towers.size()):
 		if pos.distance_to(towers[i]["pos"]) <= 34.0:
 			clear_selections()
@@ -605,7 +630,7 @@ func handle_tower_panel_tap(pos: Vector2) -> void:
 			var idx: int = selected_tower_idx
 			clear_selections()
 			relocating_tower_idx = idx
-			set_hint("Toque em qualquer ponto verde livre para mover a torre!", 4.0)
+			set_hint("Toque em qualquer ponto livre do mapa para mover a torre!", 4.0)
 		else:
 			set_hint("Mover torre em recarga (%.1fs)." % relocate_cooldown, 2.0)
 		return
@@ -665,20 +690,18 @@ func get_upgrade_cost(t: Dictionary) -> int:
 	return int(round(float(base_c) * (0.85 if int(t["level"]) == 1 else 1.35)))
 
 
-func try_build_tower_on_pad(t_type: String, pad_idx: int) -> void:
+func try_build_tower_at(t_type: String, p_pos: Vector2) -> void:
 	var def: Dictionary = TOWER_DEFS[t_type]
 	var cost: int = int(def["cost"])
 	if gold < cost:
 		set_hint("Ouro insuficiente para %s (G$%d)." % [def["name"], cost], 2.2)
 		return
 	gold -= cost
-	var pads: Array = WORLDS[selected_world]["pads"]
-	var p_pos: Vector2 = pads[pad_idx]
 	var dmg_mult: float = 1.0 + 0.08 * float(save_manager.get_forge_level("tower_dmg"))
 	towers.append({
 		"type": t_type,
-		"pad_idx": pad_idx,
 		"pos": p_pos,
+		"aim_angle": 0.0,
 		"level": 1,
 		"spec": "",
 		"damage": float(def["damage"]) * dmg_mult,
@@ -691,26 +714,7 @@ func try_build_tower_on_pad(t_type: String, pad_idx: int) -> void:
 	spawn_shockwave(p_pos, 48.0, def["color"], 0.4)
 	play_sfx("sfx_" + t_type, 1.0)
 	clear_selections()
-	set_hint("%s construído! Toque nele quando quiser evoluir ou MOVER." % def["name"], 3.0)
-
-
-func find_free_pad_near(pos: Vector2, max_dist: float) -> int:
-	var pads: Array = WORLDS[selected_world]["pads"]
-	var best_idx: int = -1
-	var best_d: float = max_dist
-	for i in range(pads.size()):
-		var occupied: bool = false
-		for t in towers:
-			if int(t["pad_idx"]) == i:
-				occupied = true
-				break
-		if occupied:
-			continue
-		var d: float = pos.distance_to(pads[i])
-		if d <= best_d:
-			best_d = d
-			best_idx = i
-	return best_idx
+	set_hint("%s construído! Toque nele para Evoluir ou MOVER." % def["name"], 3.0)
 
 
 func closest_point_on_road(pos: Vector2) -> Vector2:
@@ -736,13 +740,14 @@ func trigger_overcharge() -> void:
 	overcharge_active_timer = 6.5
 	for t in towers:
 		spawn_shockwave(t["pos"], 55.0, Color(1.0, 0.85, 0.25), 0.5)
-	add_floating_text(Vector2(VIEW_W * 0.5, 160), "SOBRECARGA ARCANA ATIVA!", Color(1.0, 0.9, 0.3))
+	add_floating_text(Vector2(VIEW_W * 0.5, 160), "DANO EXTRA: SOBRECARGA ATIVA!", Color(1.0, 0.9, 0.3))
 	play_sfx("sfx_crit", 1.0)
 
 
 func cast_meteor_at(pos: Vector2) -> void:
 	meteor_cd = meteor_max_cd
 	screen_shake = 10.0
+	craters.append({"pos": pos, "timer": 8.0, "max_t": 8.0})
 	spawn_shockwave(pos, 130.0, Color(1.0, 0.45, 0.15), 0.65)
 	spawn_shockwave(pos, 85.0, Color(1.0, 0.85, 0.3), 0.5)
 	play_sfx("thunder_close", 0.95)
@@ -756,16 +761,16 @@ func cast_meteor_at(pos: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	anim_clock += delta
 	if flash_timer > 0.0:
 		flash_timer -= delta
-	if preview_invalid_timer > 0.0:
-		preview_invalid_timer -= delta
 	if screen_shake > 0.0:
 		screen_shake = max(0.0, screen_shake - delta * 28.0)
 
 	update_floating_texts(delta)
 	update_particles(delta)
 	update_shockwaves(delta)
+	update_craters(delta)
 
 	if game_state != STATE_PLAYING or paused:
 		queue_redraw()
@@ -812,6 +817,15 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func update_craters(dt: float) -> void:
+	var i: int = craters.size() - 1
+	while i >= 0:
+		craters[i]["timer"] -= dt
+		if craters[i]["timer"] <= 0.0:
+			craters.remove_at(i)
+		i -= 1
+
+
 func update_weather_and_ambience(delta: float) -> void:
 	if rain_active:
 		for r in rain_drops:
@@ -849,7 +863,7 @@ func get_wave_preview_text(wave_num: int) -> String:
 	elif wave_num == 6 or wave_num == 9 or wave_num == 12:
 		return "Próx. Onda %d: MINI-CHEFE Senhor da Guerra Orc!" % wave_num
 	elif wave_num % 2 == 0:
-		return "Próx. Onda %d: Orcs + Golens Blindados (Use Gelo + Pesado)" % wave_num
+		return "Próx. Onda %d: Orcs + Golens (Use Gelo + Pesado)" % wave_num
 	return "Próx. Onda %d: Incursão da Fenda + Batedores" % wave_num
 
 
@@ -944,6 +958,7 @@ func spawn_enemy(kind: String, hp_mult: float) -> void:
 		"kind": kind,
 		"title": title,
 		"pos": start_pos,
+		"facing": 1.0,
 		"wp_idx": 1,
 		"hp": base_hp * hp_mult,
 		"max_hp": base_hp * hp_mult,
@@ -955,7 +970,6 @@ func spawn_enemy(kind: String, hp_mult: float) -> void:
 		"radius": radius,
 		"chill_timer": 0.0,
 		"stun_timer": 0.0,
-		"burn_timer": 0.0,
 		"rage_timer": 0.0,
 		"ability_cd": 3.5,
 		"anim_t": rng.randf() * 6.28
@@ -981,8 +995,7 @@ func trigger_orc_triumphant_entrance(enemy: Dictionary) -> void:
 			"name": "ORC BATEDOR",
 			"power": "GRITO DE FÚRIA (+45% Velocidade aos Aliados)",
 			"tip": "DICA: Use Místico de Gelo ou o Golpe Sísmico do Herói!",
-			"color": Color(0.35, 0.92, 0.38),
-			"focus_pos": enemy["pos"]
+			"color": Color(0.35, 0.92, 0.38)
 		}
 		cast_orc_power(enemy, true)
 	elif kind == "orc_shaman":
@@ -993,8 +1006,7 @@ func trigger_orc_triumphant_entrance(enemy: Dictionary) -> void:
 			"name": "ORC XAMÃ DA FENDA",
 			"power": "AURA DE REGENERAÇÃO (Cura Monstros Próximos)",
 			"tip": "DICA: Concentre Arqueiros ou lance Meteoro Arcano!",
-			"color": Color(0.78, 0.38, 1.0),
-			"focus_pos": enemy["pos"]
+			"color": Color(0.78, 0.38, 1.0)
 		}
 		cast_orc_power(enemy, true)
 	elif kind == "orc_warlord":
@@ -1004,9 +1016,8 @@ func trigger_orc_triumphant_entrance(enemy: Dictionary) -> void:
 			"badge": "MINI-CHEFE NA ARENA",
 			"name": "KROGAR, SENHOR DA GUERRA ORC",
 			"power": "TERREMOTO ARCANO (Atordoa Torres e Empurra Herói)",
-			"tip": "DICA: Combine Gelo + Pesado para ativar ESTILHAÇAR!",
-			"color": Color(1.0, 0.42, 0.18),
-			"focus_pos": enemy["pos"]
+			"tip": "DICA: Combine Gelo + Pesado para ativar DANO EXTRA Estilhaçar!",
+			"color": Color(1.0, 0.42, 0.18)
 		}
 		cast_orc_power(enemy, true)
 
@@ -1079,6 +1090,7 @@ func update_hero(dt: float) -> void:
 
 	if target_enemy != null and float(hero["attack_cd"]) <= 0.0:
 		hero["attack_cd"] = 0.75
+		hero["facing"] = 1.0 if target_enemy["pos"].x >= hero["pos"].x else -1.0
 		var fury_mult: float = 1.0 + 0.25 * float(active_blessings.get("hero_fury", 0))
 		damage_enemy(target_enemy, float(hero["damage"]) * fury_mult, "physical", false)
 		spawn_particle(target_enemy["pos"], Vector2(rng.randf_range(-40, 40), -50), Color(0.4, 0.9, 1.0), 0.3, 4.0)
@@ -1089,6 +1101,7 @@ func trigger_hero_seismic_slam() -> void:
 	var slam_dmg: float = 45.0 + float(vigor_lvl) * 22.0
 	var slam_radius: float = 105.0
 	spawn_shockwave(hero["pos"], slam_radius, Color(0.35, 0.92, 1.0), 0.5)
+	spawn_shockwave(hero["pos"], slam_radius * 0.65, Color(1.0, 0.9, 0.35), 0.4)
 	play_sfx("sfx_guardian", 0.95)
 	var hit_any: bool = false
 	for e in enemies:
@@ -1111,12 +1124,12 @@ func update_towers(dt: float) -> void:
 			if hero["respawn_timer"] <= 0.0 and hero["pos"].distance_to(t["pos"]) <= float(t["range"]):
 				hero["hp"] = min(float(hero["max_hp"]), float(hero["hp"]) + 12.0 * dt)
 
-		t["cd"] = max(0.0, float(t["cd"]) - dt * rate_mult)
-		if float(t["cd"]) > 0.0:
-			continue
-
 		var target = find_target_for_tower(t)
-		if target == null:
+		if target != null:
+			t["aim_angle"] = (target["pos"] - t["pos"]).angle()
+
+		t["cd"] = max(0.0, float(t["cd"]) - dt * rate_mult)
+		if float(t["cd"]) > 0.0 or target == null:
 			continue
 
 		t["cd"] = float(t["rate"])
@@ -1171,9 +1184,10 @@ func fire_tower(t: Dictionary, target: Dictionary) -> void:
 func spawn_projectile(from_pos: Vector2, target: Dictionary, dmg: float, kind: String, col: Color, is_crit: bool) -> void:
 	projectiles.append({
 		"pos": from_pos,
+		"prev_pos": from_pos,
 		"target": target,
 		"last_pos": target["pos"],
-		"speed": 460.0,
+		"speed": 470.0,
 		"damage": dmg,
 		"kind": kind,
 		"color": col,
@@ -1185,6 +1199,7 @@ func update_projectiles(dt: float) -> void:
 	var i: int = projectiles.size() - 1
 	while i >= 0:
 		var p: Dictionary = projectiles[i]
+		p["prev_pos"] = p["pos"]
 		var tgt = p["target"]
 		if tgt != null and enemies.has(tgt):
 			p["last_pos"] = tgt["pos"]
@@ -1217,8 +1232,11 @@ func damage_enemy(e: Dictionary, raw_dmg: float, dmg_type: String, is_crit: bool
 		final_dmg += shatter_dmg
 		e["chill_timer"] = max(0.0, float(e["chill_timer"]) - 1.0)
 		play_sfx("sfx_shatter", 1.05)
-		spawn_shockwave(e["pos"], 44.0, Color(0.55, 0.95, 1.0), 0.35)
-		add_floating_text(e["pos"] + Vector2(0, -24), "ESTILHAÇAR! %d" % int(round(shatter_dmg)), Color(0.65, 0.98, 1.0))
+		spawn_shockwave(e["pos"], 46.0, Color(0.55, 0.95, 1.0), 0.35)
+		for s in range(6):
+			var ang: float = float(s) * TAU / 6.0 + rng.randf_range(-0.2, 0.2)
+			spawn_particle(e["pos"], Vector2(cos(ang), sin(ang)) * rng.randf_range(75.0, 125.0), Color(0.55, 0.96, 1.0), 0.38, 4.0)
+		add_floating_text(e["pos"] + Vector2(0, -24), "ESTILHAÇAR! +%d" % int(round(shatter_dmg)), Color(0.65, 0.98, 1.0))
 	elif is_crit:
 		add_floating_text(e["pos"] + Vector2(0, -18), "CRÍTICO %d!" % int(round(final_dmg)), Color(1.0, 0.88, 0.25))
 
@@ -1287,6 +1305,8 @@ func update_enemies(dt: float) -> void:
 
 		var target_wp: Vector2 = path[wp_idx]
 		var step_vec: Vector2 = target_wp - e["pos"]
+		if absf(step_vec.x) > 1.0:
+			e["facing"] = 1.0 if step_vec.x >= 0.0 else -1.0
 		var spd_mult: float = 1.0
 		if float(e["chill_timer"]) > 0.0:
 			spd_mult *= 0.55
@@ -1432,7 +1452,7 @@ func update_shockwaves(dt: float) -> void:
 
 
 # ==============================================================================
-# RENDERIZACAO 2D (HUD, ARENA, ORCS, ENTRADA TRIUNFAL E PRE-VISUALIZACAO)
+# RENDERIZACAO 2D DETALHADA (CENARIO, TORRES TEMATICAS, ORCS, HEROI & DANO EXTRA)
 # ==============================================================================
 
 func _draw() -> void:
@@ -1452,9 +1472,10 @@ func _draw() -> void:
 	var w: Dictionary = WORLDS[selected_world]
 	draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), w["bg"], true)
 
-	draw_arena_road_and_pads(font, w)
+	draw_arena_environment_and_road(font, w)
+	draw_craters()
 	draw_towers(font)
-	draw_placement_preview(font, w)
+	draw_placement_preview(font)
 	draw_hero(font)
 	draw_enemies(font)
 	draw_projectiles()
@@ -1479,78 +1500,161 @@ func _draw() -> void:
 		draw_end_overlay(font)
 
 
-func draw_arena_road_and_pads(font: Font, w: Dictionary) -> void:
+func draw_arena_environment_and_road(font: Font, w: Dictionary) -> void:
+	var patch_col: Color = w["ground_patch"]
+	draw_circle(Vector2(280, 220), 140.0, patch_col)
+	draw_circle(Vector2(820, 200), 160.0, patch_col)
+	draw_circle(Vector2(460, 520), 150.0, patch_col)
+	draw_circle(Vector2(980, 490), 140.0, patch_col)
+
+	for prop in w["props"]:
+		var p: Vector2 = prop["pos"]
+		var sc: float = float(prop["scale"])
+		var kind: String = prop["kind"]
+		if kind == "pillar":
+			draw_circle(p + Vector2(4, 6), 20.0 * sc, Color(0.02, 0.03, 0.04, 0.45))
+			draw_circle(p, 18.0 * sc, Color(0.28, 0.30, 0.34))
+			draw_arc(p, 18.0 * sc, 0.0, TAU, 16, Color(0.45, 0.48, 0.52), 2.0)
+			draw_circle(p - Vector2(3, 3), 10.0 * sc, Color(0.36, 0.39, 0.43))
+		elif kind == "crystal":
+			var pulse: float = 0.75 + 0.25 * sin(anim_clock * 3.0 + p.x)
+			draw_circle(p, 24.0 * sc, Color(0.3, 0.85, 0.65, 0.14 * pulse))
+			var pts: PackedVector2Array = PackedVector2Array([
+				p + Vector2(0, -18 * sc), p + Vector2(12 * sc, 2 * sc),
+				p + Vector2(0, 14 * sc), p + Vector2(-12 * sc, 2 * sc)
+			])
+			draw_colored_polygon(pts, Color(0.32, 0.92, 0.68, 0.85))
+		elif kind == "ice":
+			var pts_ice: PackedVector2Array = PackedVector2Array([
+				p + Vector2(-16 * sc, 12 * sc), p + Vector2(-6 * sc, -20 * sc),
+				p + Vector2(8 * sc, -14 * sc), p + Vector2(18 * sc, 12 * sc)
+			])
+			draw_colored_polygon(pts_ice, Color(0.48, 0.84, 0.98, 0.55))
+		elif kind == "lava":
+			var glow: float = 0.65 + 0.35 * sin(anim_clock * 4.0 + p.y)
+			draw_circle(p, 26.0 * sc, Color(1.0, 0.35, 0.1, 0.22 * glow))
+			draw_line(p + Vector2(-16 * sc, -8 * sc), p + Vector2(14 * sc, 10 * sc), Color(1.0, 0.52, 0.15, 0.85), 3.0)
+			draw_line(p + Vector2(-8 * sc, 12 * sc), p + Vector2(12 * sc, -10 * sc), Color(1.0, 0.72, 0.22, 0.8), 2.0)
+		elif kind == "puddle":
+			draw_circle(p, 26.0 * sc, Color(0.18, 0.32, 0.48, 0.35))
+			draw_arc(p, 16.0 * sc + fmod(anim_clock * 12.0, 10.0), 0.0, TAU, 24, Color(0.55, 0.82, 1.0, 0.25), 1.5)
+
 	var path: Array = w["path"]
 	for i in range(path.size() - 1):
+		draw_line(path[i] + Vector2(0, 4), path[i + 1] + Vector2(0, 4), Color(0.02, 0.03, 0.04, 0.55), 58.0, true)
 		draw_line(path[i], path[i + 1], w["road_border"], 54.0, true)
 		draw_line(path[i], path[i + 1], w["road"], 44.0, true)
+		var seg: Vector2 = path[i + 1] - path[i]
+		var steps: int = max(1, int(seg.length() / 36.0))
+		for s in range(steps):
+			var t_mid: float = (float(s) + 0.5) / float(steps)
+			var stone_pt: Vector2 = path[i] + seg * t_mid
+			draw_circle(stone_pt, 3.0, Color(1.0, 1.0, 1.0, 0.12))
 
 	var portal_pos: Vector2 = path[0]
-	draw_circle(portal_pos, 32.0, Color(0.55, 0.2, 0.9, 0.35))
-	draw_arc(portal_pos, 24.0, 0.0, TAU, 32, Color(0.75, 0.35, 1.0), 4.0)
+	var rot_p: float = anim_clock * 2.2
+	draw_circle(portal_pos, 38.0, Color(0.55, 0.2, 0.9, 0.28))
+	draw_arc(portal_pos, 28.0, rot_p, rot_p + PI * 1.4, 28, Color(0.82, 0.42, 1.0), 4.5)
+	draw_arc(portal_pos, 18.0, -rot_p * 1.5, -rot_p * 1.5 + PI * 1.3, 24, Color(0.45, 0.88, 1.0), 3.0)
 
 	var gate_pos: Vector2 = path[path.size() - 1]
-	draw_rect(Rect2(gate_pos.x - 18, gate_pos.y - 26, 36, 52), Color(0.45, 0.32, 0.2), true)
-	draw_rect(Rect2(gate_pos.x - 18, gate_pos.y - 26, 36, 52), Color(0.95, 0.8, 0.35), false, 2.5)
-
-	var pads: Array = w["pads"]
-	for i in range(pads.size()):
-		var p: Vector2 = pads[i]
-		var occupied: bool = false
-		for t in towers:
-			if int(t["pad_idx"]) == i:
-				occupied = true
-				break
-		if not occupied:
-			var highlight: bool = (build_tower_type != "" or relocating_tower_idx >= 0)
-			var fill_col: Color = Color(0.15, 0.45, 0.25, 0.75) if highlight else Color(0.12, 0.28, 0.18, 0.55)
-			var border_col: Color = Color(0.35, 1.0, 0.55) if highlight else Color(0.28, 0.75, 0.42)
-			draw_rect(Rect2(p.x - 20, p.y - 20, 40, 40), fill_col, true)
-			draw_rect(Rect2(p.x - 20, p.y - 20, 40, 40), border_col, false, 2.0)
-			draw_circle(p, 5.0, border_col)
+	draw_rect(Rect2(gate_pos.x - 22, gate_pos.y - 30, 44, 60), Color(0.32, 0.28, 0.26), true)
+	draw_rect(Rect2(gate_pos.x - 22, gate_pos.y - 30, 44, 60), Color(0.95, 0.82, 0.38), false, 2.5)
+	draw_rect(Rect2(gate_pos.x - 10, gate_pos.y - 16, 20, 32), Color(0.16, 0.12, 0.10), true)
+	var torch_pulse: float = 0.8 + 0.2 * sin(anim_clock * 12.0)
+	draw_circle(gate_pos + Vector2(-16, -24), 5.0 * torch_pulse, Color(1.0, 0.65, 0.15))
+	draw_circle(gate_pos + Vector2(-16, 24), 5.0 * torch_pulse, Color(1.0, 0.65, 0.15))
 
 
-func draw_placement_preview(font: Font, w: Dictionary) -> void:
-	if build_tower_type != "" and preview_pad_idx >= 0:
-		var pads: Array = w["pads"]
-		var p: Vector2 = pads[preview_pad_idx]
+func draw_craters() -> void:
+	for cr in craters:
+		var a: float = clampf(float(cr["timer"]) / float(cr["max_t"]), 0.0, 1.0)
+		var p: Vector2 = cr["pos"]
+		draw_circle(p, 44.0, Color(0.08, 0.05, 0.04, 0.55 * a))
+		draw_arc(p, 36.0, 0.0, TAU, 28, Color(1.0, 0.42, 0.12, 0.5 * a), 2.5)
+
+
+func draw_placement_preview(font: Font) -> void:
+	if build_tower_type != "" and preview_active:
 		var def: Dictionary = TOWER_DEFS[build_tower_type]
 		var r: float = float(def["range"])
-		draw_circle(p, r, Color(0.3, 1.0, 0.55, 0.14))
-		draw_arc(p, r, 0.0, TAU, 48, Color(0.35, 1.0, 0.6, 0.8), 2.0)
-		draw_rect(Rect2(p.x - 22, p.y - 22, 44, 44), Color(0.35, 1.0, 0.6, 0.45), true)
-		var tag_rect: Rect2 = Rect2(p.x - 86, p.y - 56, 172, 26)
-		draw_rect(tag_rect, Color(0.06, 0.16, 0.10, 0.92), true)
-		draw_rect(tag_rect, Color(0.35, 1.0, 0.6), false, 1.5)
-		draw_string(font, Vector2(tag_rect.position.x + 8, tag_rect.position.y + 18), "TOQUE P/ CONFIRMAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.45, 1.0, 0.65))
+		var col: Color = Color(0.32, 1.0, 0.55) if preview_valid else Color(1.0, 0.28, 0.28)
+		draw_circle(preview_pos, r, Color(col.r, col.g, col.b, 0.14))
+		draw_arc(preview_pos, r, 0.0, TAU, 48, col, 2.2)
+		draw_circle(preview_pos, 22.0, Color(col.r, col.g, col.b, 0.45))
+		var tag_rect: Rect2 = Rect2(preview_pos.x - 90, preview_pos.y - 56, 180, 26)
+		draw_rect(tag_rect, Color(0.05, 0.10, 0.14, 0.92), true)
+		draw_rect(tag_rect, col, false, 1.5)
+		var lbl: String = "TOQUE P/ CONSTRUIR" if preview_valid else "BLOQUEADO (ESTRADA)"
+		draw_string(font, Vector2(tag_rect.position.x + 10, tag_rect.position.y + 18), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
 
-	if preview_invalid_timer > 0.0:
-		draw_arc(preview_invalid_pos, 26.0, 0.0, TAU, 28, Color(1.0, 0.28, 0.28, 0.9), 3.0)
+	if relocating_tower_idx >= 0 and relocate_preview_active:
+		var col_m: Color = Color(0.35, 0.92, 1.0) if relocate_preview_valid else Color(1.0, 0.28, 0.28)
+		var tr: float = float(towers[relocating_tower_idx]["range"])
+		draw_circle(relocate_preview_pos, tr, Color(col_m.r, col_m.g, col_m.b, 0.14))
+		draw_arc(relocate_preview_pos, tr, 0.0, TAU, 48, col_m, 2.2)
+		draw_circle(relocate_preview_pos, 22.0, Color(col_m.r, col_m.g, col_m.b, 0.45))
+		var m_rect: Rect2 = Rect2(relocate_preview_pos.x - 86, relocate_preview_pos.y - 56, 172, 26)
+		draw_rect(m_rect, Color(0.05, 0.10, 0.14, 0.92), true)
+		draw_rect(m_rect, col_m, false, 1.5)
+		var m_lbl: String = "TOQUE P/ MOVER AQUI" if relocate_preview_valid else "LOCAL INVÁLIDO"
+		draw_string(font, Vector2(m_rect.position.x + 12, m_rect.position.y + 18), m_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col_m)
 
 
 func draw_towers(font: Font) -> void:
 	for i in range(towers.size()):
 		var t: Dictionary = towers[i]
 		var p: Vector2 = t["pos"]
-		var def: Dictionary = TOWER_DEFS[t["type"]]
+		var t_type: String = t["type"]
+		var def: Dictionary = TOWER_DEFS[t_type]
 		var col: Color = def["color"]
 		var lvl: int = int(t["level"])
+
+		draw_circle(p + Vector2(3, 6), 23.0, Color(0.02, 0.03, 0.05, 0.55))
 
 		if i == selected_tower_idx:
 			draw_circle(p, float(t["range"]), Color(col.r, col.g, col.b, 0.12))
 			draw_arc(p, float(t["range"]), 0.0, TAU, 48, col, 2.0)
 
-		draw_circle(p, 21.0, Color(0.10, 0.13, 0.18))
-		draw_arc(p, 21.0, 0.0, TAU, 28, col, 3.0)
-		draw_circle(p, 11.0 + float(lvl) * 2.0, col)
+		draw_circle(p, 22.0, Color(0.14, 0.17, 0.22))
+		draw_arc(p, 22.0, 0.0, TAU, 8, Color(0.45, 0.52, 0.62), 2.5)
+
+		if t_type == "guardian":
+			var shield_pts: PackedVector2Array = PackedVector2Array([
+				p + Vector2(-11, -11), p + Vector2(11, -11),
+				p + Vector2(11, 2), p + Vector2(0, 14), p + Vector2(-11, 2)
+			])
+			draw_colored_polygon(shield_pts, col)
+			if lvl >= 2:
+				var orb_ang: float = anim_clock * 3.2
+				draw_circle(p + Vector2(cos(orb_ang), sin(orb_ang)) * 20.0, 4.0, Color(0.85, 0.96, 1.0))
+				draw_circle(p - Vector2(cos(orb_ang), sin(orb_ang)) * 20.0, 4.0, Color(0.85, 0.96, 1.0))
+		elif t_type == "archer":
+			var dir: Vector2 = Vector2.from_angle(float(t["aim_angle"]))
+			var perp: Vector2 = Vector2(-dir.y, dir.x)
+			draw_circle(p, 12.0, Color(0.18, 0.34, 0.24))
+			draw_line(p - dir * 10.0, p + dir * 16.0, Color(0.85, 0.72, 0.45), 3.5)
+			draw_arc(p + dir * 8.0, 13.0, float(t["aim_angle"]) - 1.1, float(t["aim_angle"]) + 1.1, 14, col, 3.0)
+			if lvl == 3:
+				draw_line(p + perp * 6.0, p + perp * 6.0 + dir * 14.0, Color(0.5, 1.0, 0.65), 2.0)
+				draw_line(p - perp * 6.0, p - perp * 6.0 + dir * 14.0, Color(0.5, 1.0, 0.65), 2.0)
+		elif t_type == "mystic":
+			var pulse_c: float = 1.0 + 0.14 * sin(anim_clock * 5.0)
+			var cry_pts: PackedVector2Array = PackedVector2Array([
+				p + Vector2(0, -15 * pulse_c), p + Vector2(11 * pulse_c, 0),
+				p + Vector2(0, 15 * pulse_c), p + Vector2(-11 * pulse_c, 0)
+			])
+			draw_colored_polygon(cry_pts, col)
+			if lvl >= 2:
+				draw_arc(p, 19.0, anim_clock * 2.5, anim_clock * 2.5 + PI * 1.3, 18, Color(0.92, 0.75, 1.0), 2.2)
 
 		if lvl == 3:
-			draw_arc(p, 26.0, 0.0, TAU, 24, Color(1.0, 0.85, 0.25), 2.0)
+			draw_arc(p, 26.0, 0.0, TAU, 24, Color(1.0, 0.85, 0.25), 2.2)
 
 		if lvl < 3 and gold >= get_upgrade_cost(t):
-			draw_string(font, Vector2(p.x - 6, p.y - 25), "▲", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.35, 1.0, 0.5))
+			draw_string(font, Vector2(p.x - 6, p.y - 26), "▲", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.35, 1.0, 0.5))
 
-		draw_string(font, Vector2(p.x - 4, p.y + 5), str(lvl), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.05, 0.07, 0.1))
+		draw_string(font, Vector2(p.x - 4, p.y + 5), str(lvl), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.05, 0.07, 0.1))
 
 		if float(t["disrupt_timer"]) > 0.0:
 			draw_string(font, Vector2(p.x - 24, p.y - 28), "ATORDOADA", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.4, 0.3))
@@ -1560,16 +1664,31 @@ func draw_hero(font: Font) -> void:
 	if hero["respawn_timer"] > 0.0:
 		return
 	var p: Vector2 = hero["pos"]
+	var f: float = float(hero.get("facing", 1.0))
+
+	draw_circle(p + Vector2(2, 10), 17.0, Color(0.02, 0.03, 0.05, 0.55))
+
 	if hero_selected:
-		draw_arc(p, 30.0, 0.0, TAU, 32, Color(0.35, 0.95, 1.0), 3.0)
+		draw_arc(p, 31.0, 0.0, TAU, 32, Color(0.35, 0.95, 1.0), 3.0)
 	if hero["shield_active"]:
-		draw_arc(p, 25.0, 0.0, TAU, 24, Color(0.45, 0.88, 1.0, 0.85), 2.5)
-	draw_circle(p, 17.0, Color(1.0, 0.82, 0.25))
-	draw_arc(p, 17.0, 0.0, TAU, 24, Color(1.0, 1.0, 1.0), 2.0)
+		draw_arc(p, 25.0, 0.0, TAU, 6, Color(0.45, 0.92, 1.0, 0.9), 2.8)
+
+	var cape_sway: float = sin(anim_clock * 7.0) * 3.0
+	var cape_pts: PackedVector2Array = PackedVector2Array([
+		p + Vector2(-4 * f, -6),
+		p + Vector2(-18 * f, 10 + cape_sway),
+		p + Vector2(-6 * f, 14)
+	])
+	draw_colored_polygon(cape_pts, Color(0.18, 0.48, 0.88))
+
+	draw_circle(p, 14.0, Color(0.85, 0.88, 0.94))
+	draw_arc(p, 14.0, 0.0, TAU, 20, Color(0.25, 0.32, 0.42), 2.0)
+	draw_circle(p + Vector2(0, -8), 9.0, Color(1.0, 0.82, 0.25))
+	draw_line(p + Vector2(10 * f, 4), p + Vector2(24 * f, -12), Color(0.55, 0.96, 1.0), 3.5)
 
 	var hp_ratio: float = clampf(float(hero["hp"]) / float(hero["max_hp"]), 0.0, 1.0)
-	draw_rect(Rect2(p.x - 20, p.y - 28, 40, 5), Color(0.15, 0.15, 0.2), true)
-	draw_rect(Rect2(p.x - 20, p.y - 28, 40 * hp_ratio, 5), Color(0.35, 0.92, 1.0), true)
+	draw_rect(Rect2(p.x - 20, p.y - 30, 40, 5), Color(0.15, 0.15, 0.2), true)
+	draw_rect(Rect2(p.x - 20, p.y - 30, 40 * hp_ratio, 5), Color(0.35, 0.92, 1.0), true)
 
 
 func draw_enemies(font: Font) -> void:
@@ -1577,6 +1696,11 @@ func draw_enemies(font: Font) -> void:
 		var p: Vector2 = e["pos"]
 		var r: float = float(e["radius"])
 		var kind: String = e["kind"]
+		var f: float = float(e.get("facing", 1.0))
+		var bob: float = sin(float(e["anim_t"])) * 2.5
+
+		draw_circle(p + Vector2(2, r * 0.7), r * 0.9, Color(0.02, 0.03, 0.05, 0.5))
+
 		var col: Color = Color(0.62, 0.28, 0.85)
 		if kind == "golem":
 			col = Color(0.55, 0.58, 0.65)
@@ -1588,14 +1712,30 @@ func draw_enemies(font: Font) -> void:
 			col = Color(0.88, 0.26, 0.18)
 
 		if float(e["chill_timer"]) > 0.0:
-			col = col.lerp(Color(0.45, 0.92, 1.0), 0.5)
+			col = col.lerp(Color(0.45, 0.92, 1.0), 0.55)
 
-		draw_circle(p, r, col)
-		draw_arc(p, r, 0.0, TAU, 24, Color(0.1, 0.1, 0.12), 2.0)
+		var body_pos: Vector2 = p + Vector2(0, bob)
+		draw_circle(body_pos, r, col)
+		draw_arc(body_pos, r, 0.0, TAU, 24, Color(0.1, 0.1, 0.12), 2.2)
 
 		if kind in ["orc_scout", "orc_shaman", "orc_warlord"]:
-			draw_line(p + Vector2(-r * 0.7, -r * 0.6), p + Vector2(-r * 1.1, -r * 1.1), Color(0.95, 0.9, 0.75), 3.0)
-			draw_line(p + Vector2(r * 0.7, -r * 0.6), p + Vector2(r * 1.1, -r * 1.1), Color(0.95, 0.9, 0.75), 3.0)
+			draw_circle(body_pos + Vector2(-r * 0.75, -2), r * 0.42, Color(0.32, 0.35, 0.40))
+			draw_circle(body_pos + Vector2(r * 0.75, -2), r * 0.42, Color(0.32, 0.35, 0.40))
+			draw_line(body_pos + Vector2(-r * 0.55, -r * 0.65), body_pos + Vector2(-r * 0.95, -r * 1.15), Color(0.95, 0.9, 0.75), 3.0)
+			draw_line(body_pos + Vector2(r * 0.55, -r * 0.65), body_pos + Vector2(r * 0.95, -r * 1.15), Color(0.95, 0.9, 0.75), 3.0)
+			draw_circle(body_pos + Vector2(4 * f - 4, -3), 2.6, Color(1.0, 0.9, 0.2))
+			draw_circle(body_pos + Vector2(4 * f + 4, -3), 2.6, Color(1.0, 0.9, 0.2))
+			if kind == "orc_scout":
+				draw_line(body_pos + Vector2(r * f, 2), body_pos + Vector2((r + 11) * f, -6), Color(0.85, 0.9, 0.95), 2.5)
+			elif kind == "orc_shaman":
+				draw_line(body_pos + Vector2(r * f, 10), body_pos + Vector2(r * f, -16), Color(0.55, 0.35, 0.2), 3.0)
+				draw_circle(body_pos + Vector2(r * f, -18), 5.0, Color(0.4, 1.0, 0.7))
+			elif kind == "orc_warlord":
+				draw_line(body_pos + Vector2(r * f, 6), body_pos + Vector2((r + 14) * f, -14), Color(0.45, 0.3, 0.18), 4.0)
+				draw_rect(Rect2(body_pos.x + (r + 8) * f - 7, body_pos.y - 22, 14, 12), Color(0.75, 0.78, 0.85), true)
+
+		if float(e["chill_timer"]) > 0.0:
+			draw_string(font, Vector2(p.x - 16, p.y - r - 15), "❄ +DANO", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.55, 0.96, 1.0))
 
 		var hp_ratio: float = clampf(float(e["hp"]) / float(e["max_hp"]), 0.0, 1.0)
 		var bar_w: float = r * 2.1
@@ -1605,7 +1745,9 @@ func draw_enemies(font: Font) -> void:
 
 func draw_projectiles() -> void:
 	for p in projectiles:
-		draw_circle(p["pos"], 5.0, p["color"])
+		var c: Color = p["color"]
+		draw_line(p["prev_pos"], p["pos"], Color(c.r, c.g, c.b, 0.45), 3.0)
+		draw_circle(p["pos"], 5.0, c)
 
 
 func draw_shockwaves_and_particles() -> void:
@@ -1647,7 +1789,7 @@ func draw_top_hud(font: Font, w: Dictionary) -> void:
 
 	var wave_str: String = "%d/∞" % current_wave if endless_mode else "%d/%d" % [current_wave, max_waves]
 	var top_line: String = "Ouro: %d  |  Base: %d/%d  |  Onda: %s" % [gold, base_lives, max_base_lives, wave_str]
-	var sub_line: String = "%s  |  Frag: %d  |  Combo: Gelo + Pesado" % [w["name"], save_manager.get_shards()]
+	var sub_line: String = "%s  |  Frag: %d  |  Posicionamento Livre" % [w["name"], save_manager.get_shards()]
 	draw_string(font, Vector2(402, 32), top_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.96, 1.0))
 	draw_string(font, Vector2(402, 56), sub_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.65, 0.78, 0.9))
 
@@ -1679,17 +1821,19 @@ func draw_bottom_hud(font: Font) -> void:
 	draw_rect(Rect2(0, 624, VIEW_W, 96), Color(0.05, 0.07, 0.10, 0.96), true)
 	draw_line(Vector2(0, 624), Vector2(VIEW_W, 624), Color(0.22, 0.32, 0.42), 2.0)
 
+	var pulse_alert: float = 0.7 + 0.3 * sin(anim_clock * 6.0)
+
 	var m_ready: bool = meteor_cd <= 0.0
-	draw_rect(BTN_SPELL_METEOR, Color(0.18, 0.11, 0.08) if m_ready else Color(0.10, 0.11, 0.14), true)
-	draw_rect(BTN_SPELL_METEOR, Color(1.0, 0.55, 0.2) if m_ready else Color(0.35, 0.38, 0.45), false, 2.0)
-	draw_string(font, Vector2(BTN_SPELL_METEOR.position.x + 14, BTN_SPELL_METEOR.position.y + 26), "METEORO ARCANO", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.9, 0.8))
-	draw_string(font, Vector2(BTN_SPELL_METEOR.position.x + 14, BTN_SPELL_METEOR.position.y + 49), "PRONTO (Toque)" if m_ready else "Recarga: %.1fs" % meteor_cd, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.65, 0.3))
+	draw_rect(BTN_SPELL_METEOR, Color(0.22, 0.12, 0.07) if m_ready else Color(0.10, 0.11, 0.14), true)
+	draw_rect(BTN_SPELL_METEOR, Color(1.0, 0.62, 0.22, pulse_alert) if m_ready else Color(0.35, 0.38, 0.45), false, 2.4 if m_ready else 1.8)
+	draw_string(font, Vector2(BTN_SPELL_METEOR.position.x + 12, BTN_SPELL_METEOR.position.y + 26), "METEORO ARCANO", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.92, 0.82))
+	draw_string(font, Vector2(BTN_SPELL_METEOR.position.x + 12, BTN_SPELL_METEOR.position.y + 49), "★ DANO EXTRA PRONTO!" if m_ready else "Recarga: %.1fs" % meteor_cd, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.75, 0.3))
 
 	var o_ready: bool = overcharge_cd <= 0.0
-	draw_rect(BTN_SPELL_OVERCHARGE, Color(0.16, 0.15, 0.08) if o_ready else Color(0.10, 0.11, 0.14), true)
-	draw_rect(BTN_SPELL_OVERCHARGE, Color(1.0, 0.85, 0.25) if o_ready else Color(0.35, 0.38, 0.45), false, 2.0)
-	draw_string(font, Vector2(BTN_SPELL_OVERCHARGE.position.x + 14, BTN_SPELL_OVERCHARGE.position.y + 26), "SOBRECARGA", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.95, 0.8))
-	draw_string(font, Vector2(BTN_SPELL_OVERCHARGE.position.x + 14, BTN_SPELL_OVERCHARGE.position.y + 49), "PRONTO (Todas Torres)" if o_ready else "Recarga: %.1fs" % overcharge_cd, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.88, 0.35))
+	draw_rect(BTN_SPELL_OVERCHARGE, Color(0.20, 0.17, 0.07) if o_ready else Color(0.10, 0.11, 0.14), true)
+	draw_rect(BTN_SPELL_OVERCHARGE, Color(1.0, 0.88, 0.25, pulse_alert) if o_ready else Color(0.35, 0.38, 0.45), false, 2.4 if o_ready else 1.8)
+	draw_string(font, Vector2(BTN_SPELL_OVERCHARGE.position.x + 12, BTN_SPELL_OVERCHARGE.position.y + 26), "SOBRECARGA", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.96, 0.82))
+	draw_string(font, Vector2(BTN_SPELL_OVERCHARGE.position.x + 12, BTN_SPELL_OVERCHARGE.position.y + 49), "★ DANO EXTRA PRONTO!" if o_ready else "Recarga: %.1fs" % overcharge_cd, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.9, 0.35))
 
 	draw_rect(BTN_HERO_MOVE, Color(0.14, 0.24, 0.32) if hero_selected else Color(0.10, 0.13, 0.18), true)
 	draw_rect(BTN_HERO_MOVE, Color(0.35, 0.95, 1.0) if hero_selected else Color(0.45, 0.72, 0.95), false, 2.0)
@@ -1698,10 +1842,13 @@ func draw_bottom_hud(font: Font) -> void:
 	draw_string(font, Vector2(BTN_HERO_MOVE.position.x + 14, BTN_HERO_MOVE.position.y + 49), hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.45, 0.9, 1.0))
 
 	var info_box: Rect2 = Rect2(624, 636, 402, 68)
-	draw_rect(info_box, Color(0.08, 0.10, 0.14), true)
-	draw_rect(info_box, Color(0.25, 0.32, 0.42), false, 1.5)
+	var extra_ready: bool = m_ready or o_ready
+	draw_rect(info_box, Color(0.11, 0.12, 0.16) if extra_ready else Color(0.08, 0.10, 0.14), true)
+	draw_rect(info_box, Color(1.0, 0.82, 0.28) if extra_ready else Color(0.25, 0.32, 0.42), false, 1.8)
+	var top_notice: String = "⚡ AVISO: DANO EXTRA DISPONÍVEL!" if extra_ready else "STATUS DA ARENA:"
 	var center_msg: String = flash_message if flash_timer > 0.0 else get_wave_preview_text(current_wave + 1)
-	draw_string(font, Vector2(info_box.position.x + 12, info_box.position.y + 40), center_msg, HORIZONTAL_ALIGNMENT_LEFT, 380, 14, Color(0.88, 0.92, 0.98))
+	draw_string(font, Vector2(info_box.position.x + 12, info_box.position.y + 25), top_notice, HORIZONTAL_ALIGNMENT_LEFT, 380, 13, Color(1.0, 0.86, 0.32) if extra_ready else Color(0.55, 0.78, 0.95))
+	draw_string(font, Vector2(info_box.position.x + 12, info_box.position.y + 49), center_msg, HORIZONTAL_ALIGNMENT_LEFT, 380, 13, Color(0.90, 0.94, 1.0))
 
 	var can_call: bool = (not wave_active) and (current_wave < (999 if endless_mode else max_waves))
 	draw_rect(BTN_CALL_EARLY, Color(0.10, 0.26, 0.16) if can_call else Color(0.10, 0.11, 0.14), true)
@@ -1755,20 +1902,24 @@ func draw_tower_panel(font: Font, t: Dictionary) -> void:
 
 
 func draw_orc_entrance_banner(font: Font) -> void:
-	draw_rect(Rect2(0, 74, VIEW_W, 550), Color(0.02, 0.02, 0.04, 0.58), true)
+	draw_rect(Rect2(0, 74, VIEW_W, 550), Color(0.02, 0.02, 0.04, 0.62), true)
 	var col: Color = entrance_data.get("color", Color(1.0, 0.45, 0.2))
 	var banner: Rect2 = Rect2(140, 225, 1000, 240)
 	draw_rect(banner, Color(0.07, 0.06, 0.10, 0.96), true)
 	draw_rect(banner, col, false, 4.0)
 
-	var portrait_center: Vector2 = Vector2(265, 345)
-	draw_circle(portrait_center, 66.0, Color(col.r * 0.35, col.g * 0.35, col.b * 0.35, 0.9))
-	draw_arc(portrait_center, 66.0, 0.0, TAU, 36, col, 4.0)
-	draw_circle(portrait_center, 42.0, col)
-	draw_line(portrait_center + Vector2(-28, -26), portrait_center + Vector2(-52, -58), Color(0.96, 0.92, 0.8), 7.0)
-	draw_line(portrait_center + Vector2(28, -26), portrait_center + Vector2(52, -58), Color(0.96, 0.92, 0.8), 7.0)
-	draw_circle(portrait_center + Vector2(-14, -6), 6.0, Color(1.0, 0.92, 0.25))
-	draw_circle(portrait_center + Vector2(14, -6), 6.0, Color(1.0, 0.92, 0.25))
+	var pc: Vector2 = Vector2(265, 345)
+	draw_circle(pc, 68.0, Color(col.r * 0.35, col.g * 0.35, col.b * 0.35, 0.9))
+	draw_arc(pc, 68.0, 0.0, TAU, 36, col, 4.0)
+	draw_circle(pc, 42.0, col)
+	draw_circle(pc + Vector2(-34, 6), 14.0, Color(0.35, 0.38, 0.44))
+	draw_circle(pc + Vector2(34, 6), 14.0, Color(0.35, 0.38, 0.44))
+	draw_line(pc + Vector2(-26, -26), pc + Vector2(-52, -58), Color(0.96, 0.92, 0.8), 7.0)
+	draw_line(pc + Vector2(26, -26), pc + Vector2(52, -58), Color(0.96, 0.92, 0.8), 7.0)
+	draw_circle(pc + Vector2(-14, -6), 6.0, Color(1.0, 0.92, 0.25))
+	draw_circle(pc + Vector2(14, -6), 6.0, Color(1.0, 0.92, 0.25))
+	draw_line(pc + Vector2(-16, 18), pc + Vector2(-22, 6), Color(0.96, 0.94, 0.85), 4.0)
+	draw_line(pc + Vector2(16, 18), pc + Vector2(22, 6), Color(0.96, 0.94, 0.85), 4.0)
 
 	draw_string(font, Vector2(365, 268), entrance_data.get("badge", "NOVA AMEAÇA"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, col)
 	draw_string(font, Vector2(365, 308), entrance_data.get("name", "ORC"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.98, 0.95))
@@ -1812,8 +1963,8 @@ func draw_end_overlay(font: Font) -> void:
 
 func draw_menu_screen(font: Font) -> void:
 	draw_rect(Rect2(0, 0, VIEW_W, VIEW_H), Color(0.05, 0.07, 0.11), true)
-	draw_string(font, Vector2(80, 88), "GUARDIAN RIFT TD — V3.1", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(0.45, 0.88, 1.0))
-	draw_string(font, Vector2(80, 124), "Edição Orcs, Entrada Triunfal, Controles Touch & Forja Expandida", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.75, 0.84, 0.95))
+	draw_string(font, Vector2(80, 88), "GUARDIAN RIFT TD — V3.2", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(0.45, 0.88, 1.0))
+	draw_string(font, Vector2(80, 124), "Edição Gráfica Arcana, Posicionamento Livre & Alertas de Dano Extra", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.75, 0.84, 0.95))
 	draw_string(font, Vector2(960, 92), "Fragmentos: %d" % save_manager.get_shards(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.86, 0.32))
 
 	for i in range(WORLDS.size()):
