@@ -1,0 +1,14 @@
+GUARDIAN RIFT TD - V3.0 COMPLETE EDITION
+========================================
+
+COMO ABRIR E JOGAR NO GODOT 4 (incluindo Godot 4.7.2):
+1. Extraia TODO o conteudo do arquivo Guardian_Rift_TD_V3_Complete.zip para uma pasta nova.
+2. Abra o Godot Project Manager e clique em "Importar".
+3. Selecione o arquivo "project.godot" dentro da pasta extraida.
+4. Aguarde 2 segundos para o Godot importar os 26 arquivos de audio da pasta /audio.
+5. Pressione F5 (ou clique no botao Play no topo direito) para jogar!
+
+DICAS RAPIDAS:
+- No Menu Inicial, clique no Mundo 4 (Santuario da Tempestade) para testar imediatamente a chuva, os pingos d'agua, os raios caindo e os sons de sapos/lobos/trovoes.
+- Toque em qualquer torre ja construida para evoluir e escolher a Especializacao no Nivel 3.
+- Combine Obelisco de Gelo (Mistico) + Martelo Sismico (Guardiao) ou Balista (Arqueiro) para ativar o combo ESTILHACAR!

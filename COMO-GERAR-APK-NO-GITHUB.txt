@@ -1,0 +1,25 @@
+COMO GERAR O APK DO GUARDIAN RIFT TD NO GITHUB (PASSO A PASSO)
+==============================================================
+
+1. Extraia TODO o conteudo de Guardian_Rift_TD_GitHub_v2.zip em uma pasta nova.
+2. Crie um repositorio novo no GitHub (ou use um repositorio vazio).
+3. Na tela do repositorio, clique em "uploading an existing file" e arraste:
+   - pasta audio/
+   - pasta scripts/
+   - project.godot
+   - Main.tscn
+   - icon.svg
+   - export_presets.cfg
+   - .gitignore
+   - README.md
+   - pasta .github/ (se o Windows mostrar ela)
+   Clique em "Commit changes".
+4. IMPORTANTE: Confira se no GitHub aparece a pasta ".github/workflows" com o arquivo "main.yml".
+   - Se NAO aparecer (porque o Windows as vezes esconde pastas com ponto), clique em:
+     "Add file" -> "Create new file"
+     Digite o nome: .github/workflows/main.yml
+     Cole todo o conteudo do arquivo main.yml e clique em "Commit changes".
+5. Clique na aba "Actions" no topo do repositorio.
+6. Aguarde ~2 minutos ate "Compilar Guardian Rift TD" ficar VERDE.
+7. Clique na execucao verde, role ate "Artifacts" e baixe "Guardian_Rift_TD_V3_APK".
+8. Extraia o arquivo baixado, envie o Guardian_Rift_TD_V3.apk para o celular e instale!
