@@ -31,7 +31,6 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
           unzip -q /tmp/godot/templates.zip -d /tmp/godot/tpl_raw
           mv /tmp/godot/tpl_raw/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
-          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable/"
 
       - name: 4. Criar chave Debug e configurar Android SDK
         run: |
@@ -40,29 +39,6 @@ jobs:
           if ! find "$SDK_PATH/build-tools" -name "apksigner" 2>/dev/null | grep -q .; then
             yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platform-tools"
           fi
-          DEBUG_TPL=$(find "$HOME" /tmp -name "android_debug.apk" | head -n 1)
-          RELEASE_TPL=$(find "$HOME" /tmp -name "android_release.apk" | head -n 1)
-          echo "DEBUG_TPL=$DEBUG_TPL"
-          echo "RELEASE_TPL=$RELEASE_TPL"
-          test -f "$DEBUG_TPL"
-          test -f "$RELEASE_TPL"
-          export DEBUG_TPL RELEASE_TPL
-          python3 - << 'PY'
-          import os, re
-          ws = os.environ["GITHUB_WORKSPACE"]
-          dbg = os.environ["DEBUG_TPL"]
-          rel = os.environ["RELEASE_TPL"]
-          with open("export_presets.cfg", "r", encoding="utf-8") as f:
-              txt = f.read()
-          txt = re.sub(r'custom_template/debug=.*', f'custom_template/debug="{dbg}"', txt)
-          txt = re.sub(r'custom_template/release=.*', f'custom_template/release="{rel}"', txt)
-          if "keystore/debug=" not in txt:
-              extra = f'\nkeystore/debug="{ws}/debug.keystore"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"\n'
-              txt = txt.replace('package/signed=true', 'package/signed=true' + extra)
-          with open("export_presets.cfg", "w", encoding="utf-8") as f:
-              f.write(txt)
-          PY
-          cat export_presets.cfg
 
       - name: 5. Importar recursos e exportar APK
         env:
@@ -71,8 +47,39 @@ jobs:
           mkdir -p build
           /tmp/godot/godot --headless --path . --import || true
           SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          TPL_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
           mkdir -p "$HOME/.config/godot"
-          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_HOME" "$SDK_PATH" "${{ github.workspace }}" | tee "$HOME/.config/godot/editor_settings-4.tres" > "$HOME/.config/godot/editor_settings-4.3.tres"
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" << EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$SDK_PATH"
+          export/android/debug_keystore = "${{ github.workspace }}/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          cp "$HOME/.config/godot/editor_settings-4.3.tres" "$HOME/.config/godot/editor_settings-4.tres"
+          python3 -c '
+          import os, re
+          ws = os.environ["GITHUB_WORKSPACE"]
+          tpl = os.path.expanduser("~/.local/share/godot/export_templates/4.3.stable")
+          with open("export_presets.cfg", "r", encoding="utf-8") as f:
+              txt = f.read()
+          txt = re.sub(r"custom_template/debug=.*", f"custom_template/debug=\"{tpl}/android_debug.apk\"", txt)
+          txt = re.sub(r"custom_template/release=.*", f"custom_template/release=\"{tpl}/android_release.apk\"", txt)
+          if "keystore/debug=" not in txt:
+              extra = f"\nkeystore/debug=\"{ws}/debug.keystore\"\nkeystore/debug_user=\"androiddebugkey\"\nkeystore/debug_password=\"android\"\n"
+              txt = txt.replace("package/signed=true", "package/signed=true" + extra)
+          with open("export_presets.cfg", "w", encoding="utf-8") as f:
+              f.write(txt)
+          '
+          echo "=== DIAGNOSTICO ==="
+          ls -lh "$TPL_DIR/android_debug.apk" "$TPL_DIR/android_release.apk" "${{ github.workspace }}/debug.keystore"
+          find "$SDK_PATH" -maxdepth 3 \( -name "adb" -o -name "apksigner" \)
+          cat "$HOME/.config/godot/editor_settings-4.3.tres"
+          grep -E "custom_template|keystore|package/|gradle_build" export_presets.cfg
+          echo "=== EXPORTANDO ==="
           /tmp/godot/godot --headless --path . --verbose --export-debug "Android" build/Guardian_Rift_TD_V3.apk
           ls -lh build/Guardian_Rift_TD_V3.apk
 
